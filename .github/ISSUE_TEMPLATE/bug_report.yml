@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a problem running or debugging a file.
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include a small script, its filename, and the Run or Debug command you chose.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the relevant terminal or Debug Console output.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your OS, VS Code, extension and Node.js versions. For TypeScript, include the tsx version if known.
+      placeholder: "OS, VS Code, extension, Node.js, tsx (if used)"
+    validations:
+      required: true

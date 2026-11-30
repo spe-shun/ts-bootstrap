@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Test and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Check code style
+        run: |
+          yarn lint:check
+          yarn format:check
+      - name: Run unit tests
+        run: yarn test:unit
+      - name: Build the VSIX
+        run: yarn vsce package --no-dependencies --out "$RUNNER_TEMP/ts-bootstrap.vsix"
+      - name: Run extension host tests
+        run: xvfb-run -a node ./out/test/runTest.js

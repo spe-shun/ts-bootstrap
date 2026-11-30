@@ -1,83 +1,49 @@
-# ts-bootstrap Extension
+# TS/JS Runner & Debugger
 
-A VS Code extension for simplifying JavaScript and TypeScript file execution and debugging.
+Run the JavaScript or TypeScript file you have open in VS Code. When you need to see how a value changed, set a breakpoint and debug the same file with Node.js. Both commands work without a `launch.json`.
 
-[简体中文](./README.zh-CN.md)
+[![Install from Visual Studio Marketplace](https://img.shields.io/badge/VS_Code-Install_extension-007ACC)](https://marketplace.visualstudio.com/items?itemName=spe-shun.ts-bootstrap)
+[![CI](https://github.com/spe-shun/ts-bootstrap/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/spe-shun/ts-bootstrap/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-555)](LICENSE.txt)
+· [简体中文](README.zh-CN.md)
 
-## Features
+![Illustrated debug session paused on line 3 of demo.ts. The Variables pane shows prices of 12, 18 and 30, and a total of 60.](docs/images/debug-preview.png)
 
-- One-click run and debug for currently open JS/TS files
-- Support for both debug mode and normal execution mode
-- Support for selecting different Node.js versions for running or debugging files
-- Automatic detection and prompting to install the TypeScript runtime (`tsx`)
-- Configurable execution in workspace folder or file directory
+## Try it on one file
 
-## Usage
+Install the extension in VS Code 1.73 or later. You can also install it from your terminal with `code --install-extension spe-shun.ts-bootstrap`.
 
-1. Open any JS or TS file
-2. Click the run button or debug button (▶) in the editor's top-right corner
-3. Alternatively, use the command palette to execute corresponding commands
+Open a project folder in VS Code and save the following as `demo.ts`. TypeScript files need Node.js 18+ and `tsx`. If your project doesn't already have `tsx`, run `npm install --save-dev tsx@4` in the project. To try the example with just Node.js, save it as `demo.js`.
 
-## Configuration Options
-
-- `ts-bootstrap.executeInCurrentDirectory`: Use the target workspace folder (true) or the file’s directory (false), not the terminal current directory
-- `ts-bootstrap.debugConsole`: Choose `internalConsole` (default) for Debug Console output, or `integratedTerminal` for programs that need interactive input or a TTY. This affects Debug only and supports per-folder settings.
-
-## Requirements
-
-- Node.js 18 or later
-- `tsx` is required for direct TypeScript execution and can be installed from the extension prompt
-- nvm recommended for Node.js version management
-
-## Quick start
-
-1. Open a saved `.js`, `.cjs`, `.mjs`, `.ts`, `.cts`, or `.mts` file.
-2. Use the editor’s Run menu or Command Palette: **Run TS/JS** or **Debug TS/JS**. “With…” commands select an installed nvm / nvm-windows Node version.
-3. Debug opens the Debug Console for stdout/stderr and names the session after the file. Use native VS Code breakpoints, variables, and stepping. Dirty files are saved before launch; a cancelled save cancels launch.
-
-JSX / TSX (`.jsx`, `.tsx`), browser applications, bundling, and arbitrary project scripts are not supported. This is a single-file Node.js runner, not a replacement for project launch configurations.
-
-## Runtime and terminal behavior
-
-Run and Debug resolve the same absolute Node.js executable from the VS Code extension host’s PATH, or the selected nvm version. They use the same working directory and inherited environment, with the selected Node directory prepended to PATH. Run uses a process task: no shell command concatenation or shell startup scripts. If Node exists only in your shell configuration, start VS Code with Node on PATH or use the version-selection command, then restart VS Code after environment changes.
-
-TypeScript requires Node.js 18+ and tsx. Resolution prefers the nearest `node_modules/tsx` above the target file, then the selected Node installation, then visible PATH installations. A global installation is offered only when needed and requires confirmation; your project dependencies are never changed automatically. If automatic installation cannot locate npm beside Node, install tsx manually in the project or selected Node environment and retry.
-
-Each file has its own extension-owned task. Running another file leaves existing runs alive; rerunning the same file stops its previous task before starting again. VS Code’s Stop Task controls remain available. Closing an unrelated terminal or an unrelated debugger is never required.
-
-## Working directory
-
-`ts-bootstrap.executeInCurrentDirectory` is retained for compatibility:
-- `true` (default): the workspace folder containing the target file.
-- `false`: the target file’s directory.
-- Outside a workspace: always the file’s directory.
-
-The setting supports per-folder values in multi-root workspaces. It does **not** mean the terminal’s current directory. Run’s task command shows the resolved runtime; Debug’s launch configuration uses the same resolution.
-
-## Debug output and startup
-
-Debug uses the Debug Console by default. It opens automatically and captures stdout/stderr without the long terminal environment command. VS Code may still display a single startup command line.
-
-Output, including objects passed to `console.log`, is captured as text. Inspect expandable objects in Variables, Watch, or debug expressions.
-
-The Debug Console cannot provide input to your program. For `readline`, stdin, prompts, or other TTY-dependent behavior, set the following in VS Code settings:
-
-```json
-{
-    "ts-bootstrap.debugConsole": "integratedTerminal"
-}
+```ts
+const prices = [12, 18, 30]
+const total = prices.reduce((sum, price) => sum + price, 0)
+console.log(total)
 ```
 
-This choice is saved; the extension does not ask on each launch or try to detect whether a program needs input. Terminal mode keeps interactive input and may display VS Code’s debugger environment and startup command. Normal Run commands continue to use a terminal.
+1. With the file active, choose **Run TS/JS** from the Command Palette. You can also choose **Run** from the menu at the top right of the editor. The terminal prints `60`.
+2. Click the gutter beside `console.log(total)` to set a breakpoint, then choose **Debug TS/JS**. Open **Variables** to inspect `total`. Press **Continue** to see `60` in the Debug Console.
 
-Debug now uses the standard VS Code JavaScript debugger launch path, with no forced entry pause or private CDP setup. It stops at your breakpoints and respects your exception-breakpoint settings. `--import` (or older Node’s `--loader`) loads tsx; VS Code may add its own inspector bootstrap options. Those are debugger/runtime options, not arguments passed to your script.
+## Commands
 
-Only a necessary PATH override is added to the launch environment. Other variables are inherited normally rather than copied into the displayed command. If a real exception stops in loader/import internals, inspect the exception and Debug Console instead of blindly continuing; the extension does not suppress these stops.
+| Command Palette | Action |
+| --- | --- |
+| **Run TS/JS** | Run the active file in the integrated terminal. |
+| **Debug TS/JS** | Start the VS Code debugger on the active file. |
+| **Run TS/JS with ...** | Choose an installed Node.js version and run the file. |
+| **Debug TS/JS with ...** | Choose an installed Node.js version and debug the file. |
 
-## Development checks
+The version picker reads nvm installations on macOS, Linux and WSL, or nvm-windows on Windows. Supported entry files are `.js`, `.cjs`, `.mjs`, `.ts`, `.cts` and `.mts`. For JSX, TSX or browser applications, use your project’s run command.
 
-`yarn test:unit` runs isolated regression tests with a mocked VS Code API, not end-to-end integration. `yarn test` runs the VS Code Electron integration suite and requires a supported desktop/display environment. Also run `yarn lint:check`, `yarn format:check`, and `yarn package` before packaging a VSIX.
+## Settings
 
-`yarn test:debug` runs real debugger checks in a disposable VS Code profile and a workspace with spaces in its path. It uses an installed VS Code and a local tsx fixture (installing tsx in the temporary workspace if needed). Override their locations with `TS_BOOTSTRAP_E2E_VSCODE`, `TS_BOOTSTRAP_E2E_TSX`, and `TS_BOOTSTRAP_E2E_NODE`. Each run prints its diagnostics directory.
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| `ts-bootstrap.debugConsole` | `internalConsole` | Choose `integratedTerminal` to type into a program that reads stdin, such as a `readline` prompt. |
+| `ts-bootstrap.executeInCurrentDirectory` | `true` | Set to `false` to resolve relative paths from the file’s directory. The default uses the workspace folder containing the file. |
 
-For normal Run commands, standalone files outside a workspace use a dedicated terminal with Node as the executable. Automatic tsx installation needs an open workspace folder; otherwise install tsx manually and retry.
+Both settings can be set per workspace folder. Files outside a workspace always run from their own directory. For Node.js lookup, missing `tsx`, or stopping a running file, see the [runtime and troubleshooting guide](docs/runtime.md).
+
+## Project
+
+[Contributing and local development](CONTRIBUTING.md) · [Report an issue](https://github.com/spe-shun/ts-bootstrap/issues/new/choose) · [Changelog](CHANGELOG.md)

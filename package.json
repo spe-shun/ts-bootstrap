@@ -1,13 +1,26 @@
 {
     "name": "ts-bootstrap",
     "displayName": "TS/JS Runner & Debugger",
-    "description": "VSCode extension for quickly running and debugging TypeScript and JavaScript files",
+    "description": "Run the current JavaScript or TypeScript file in VS Code with Node.js, set breakpoints, and switch Node.js versions.",
     "version": "0.2.11",
     "publisher": "spe-shun",
     "repository": {
         "type": "git",
         "url": "https://github.com/spe-shun/ts-bootstrap.git"
     },
+    "license": "MIT",
+    "homepage": "https://github.com/spe-shun/ts-bootstrap#readme",
+    "bugs": {
+        "url": "https://github.com/spe-shun/ts-bootstrap/issues"
+    },
+    "keywords": [
+        "typescript",
+        "javascript",
+        "nodejs",
+        "tsx",
+        "nvm",
+        "debugger"
+    ],
     "changelog": "CHANGELOG.md",
     "icon": "resources/icon.png",
     "engines": {

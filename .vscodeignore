@@ -6,7 +6,9 @@ src/**
 .gitignore
 .yarnrc
 webpack.config.js
-vsc-extension-quickstart.md
+.github/**
+docs/**
+CONTRIBUTING.md
 **/tsconfig.json
 **/.eslintrc.json
 **/*.map
